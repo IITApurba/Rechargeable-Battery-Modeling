@@ -1,0 +1,59 @@
+
+═══════════════════════════════════════════════════════════════════════════
+  RECOMMENDED LAB TEST PROTOCOL FOR ROBUST OCV-SOC ESTIMATION
+═══════════════════════════════════════════════════════════════════════════
+
+  OBJECTIVE
+  ─────────
+  Establish a ground-truth OCV-SOC curve at beginning-of-life (BoL) for
+  a Li-ion cell / pack, to serve as a reference for model-based SOC
+  estimation (EKF, LSTM, etc.).
+
+  EQUIPMENT
+  ─────────
+  • Programmable battery cycler (e.g., Arbin, Maccor, Neware)
+  • Thermal chamber set to 25 °C (±1 °C)
+  • 4-wire voltage sensing on cell
+  • Data logger sampling ≥ 1 Hz
+
+  PROCEDURE
+  ─────────
+  1.  CONDITIONING  (2–3 full CC-CV charge / CC discharge cycles at C/2)
+      ─  Verify capacity stabilisation.
+
+  2.  FULL CHARGE
+      ─  CC at C/2 to upper cutoff voltage (e.g., 4.2 V/cell).
+      ─  CV hold until I < C/20.
+      ─  Rest 2 h → record OCV at SOC = 100 %.
+
+  3.  INCREMENTAL DISCHARGE (GITT-style)
+      ─  Discharge at C/5 for a Δ SOC = 5 % pulse (e.g., 12 min at C/5).
+      ─  Rest for 60 min (or until |dV/dt| < 0.5 mV min⁻¹).
+      ─  Record settled voltage → this is OCV at current SOC.
+      ─  Repeat until lower cutoff (e.g., 2.5 V/cell).
+
+  4.  REVERSE SWEEP (OPTIONAL — for hysteresis characterisation)
+      ─  Charge in 5 % SOC increments at C/5.
+      ─  Rest 60 min between each pulse.
+      ─  Record OCV → produces charge-direction OCV curve.
+
+  5.  TEMPERATURE VARIATION (OPTIONAL)
+      ─  Repeat steps 2–3 at 0 °C, 10 °C, 35 °C, 45 °C.
+      ─  Fit OCV = f(SOC, T) → captures thermal sensitivity.
+
+  DELIVERABLES
+  ────────────
+  •  21-point (5 % increments) OCV-SOC lookup table per temperature.
+  •  Polynomial fit coefficients (degree 7–9).
+  •  Hysteresis band width (if reverse sweep performed).
+  •  Capacity estimate Q_nom from coulomb counting.
+
+  NOTES
+  ─────
+  •  Use C/20 or lower C-rate for the most accurate pseudo-OCV curve.
+  •  For the dataset at hand (NASA randomized battery, ~2.5 A CC
+     discharge on a ~5 Ah cell), the C-rate is roughly C/2.  This gives
+     a reasonable pseudo-OCV but with ≈50–200 mV IR-drop bias.
+  •  The GITT approach (step 3) eliminates the IR-drop entirely.
+
+═══════════════════════════════════════════════════════════════════════════
